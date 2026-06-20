@@ -63,7 +63,6 @@ export default function HeatmapView() {
     }
   }
 
-  // ── Data fetchers ────────────────────────────────────────────────────────
   async function loadPages() {
     try {
       setLoadingPages(true);
@@ -94,7 +93,6 @@ export default function HeatmapView() {
     }
   }
 
-  // ── Canvas drawing ───────────────────────────────────────────────────────
   function drawHeatmap(clickList) {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -106,7 +104,7 @@ export default function HeatmapView() {
     const currentIframeWidth = DISPLAY_W;
     const currentIframeHeight = DISPLAY_H;
 
-    // 1. Paint additive radial blobs (greyscale weight map)
+    // Render radial blobs for heat locations
     clickList.forEach((event) => {
       let cx = event.x;
       let cy = event.y;
@@ -115,7 +113,6 @@ export default function HeatmapView() {
         const scaleX = currentIframeWidth / event.viewport_width;
         const scaleY = currentIframeHeight / event.viewport_height;
 
-        // dev-only warning if scale factors differ by more than 20%
         if (import.meta.env.DEV) {
           const diff = Math.abs(scaleX - scaleY) / Math.max(scaleX, scaleY);
           if (diff > 0.2) {
@@ -141,7 +138,7 @@ export default function HeatmapView() {
       ctx.fill();
     });
 
-    // 2. Thermal colourisation pass (blue → cyan → green → yellow → red)
+    // Map alpha values to thermal color spectrum
     try {
       const img  = ctx.getImageData(0, 0, DISPLAY_W, DISPLAY_H);
       const pix  = img.data;
@@ -160,9 +157,8 @@ export default function HeatmapView() {
       }
       ctx.putImageData(img, 0, 0);
     } catch (e) {
-      // getImageData throws a SecurityError when the iframe src is cross-origin.
-      // The dots are still visible; just skip colourisation.
-      console.warn('Heatmap colourisation skipped (cross-origin canvas taint):', e.message);
+      // skips colourisation if cross-origin canvas taint occurs
+      console.warn('Heatmap colourisation skipped:', e.message);
     }
   }
 

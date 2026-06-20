@@ -1,11 +1,5 @@
 (function () {
-  // ─── Configuration ────────────────────────────────────────────────────────
-  // Point this at wherever the backend is deployed.
   var API_ENDPOINT = 'http://localhost:5000/api/events';
-
-  // ─── Session ID ───────────────────────────────────────────────────────────
-  // Persisted in localStorage so it survives page refreshes within the same
-  // browser (unlike sessionStorage, which resets on tab close).
   var SESSION_STORAGE_KEY = 'cf_session_id';
 
   function generateSessionId() {
@@ -18,19 +12,14 @@
     localStorage.setItem(SESSION_STORAGE_KEY, sessionId);
   }
 
-  // ─── Send helper ──────────────────────────────────────────────────────────
-  // Fire-and-forget: errors are swallowed so the tracker never breaks the
-  // host page. Uses fetch — no UI thread blocking.
   function send(payload) {
     fetch(API_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    }).catch(function () { /* swallow silently */ });
+    }).catch(function () {});
   }
 
-  // ─── Page view ────────────────────────────────────────────────────────────
-  // Fires once after the DOM is ready.
   document.addEventListener('DOMContentLoaded', function () {
     send({
       session_id:      sessionId,
@@ -42,12 +31,11 @@
     });
   });
 
-  // ─── Click tracking ───────────────────────────────────────────────────────
   document.addEventListener('click', function (e) {
     var target = e.target;
     if (!target) return;
 
-    // Traverse up to find closest interactive element (button, link, input, select) up to 5 levels
+    // Traverse up to find closest interactive element
     var el = target;
     for (var i = 0; i < 5 && el; i++) {
       var tagLower = el.tagName ? el.tagName.toLowerCase() : '';

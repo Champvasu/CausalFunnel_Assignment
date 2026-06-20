@@ -4,10 +4,8 @@ const Event = require('../models/Event');
 const Session = require('../models/Session');
 
 // POST /api/events
-// Accepts a single event object OR an array of event objects.
 router.post('/', async (req, res) => {
   try {
-    // Normalise to array regardless of input shape
     const raw = req.body;
     const items = Array.isArray(raw) ? raw : [raw];
 
@@ -15,7 +13,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'No events provided' });
     }
 
-    // Validate each item has required fields
+    // validate required fields
     for (const ev of items) {
       if (!ev.session_id || !ev.type || !ev.page_url) {
         return res.status(400).json({
@@ -31,7 +29,7 @@ router.post('/', async (req, res) => {
 
     const userAgent = req.headers['user-agent'] || '';
 
-    // Build documents for bulk insert
+    // build schema objects
     const docs = items.map((ev) => ({
       session_id: ev.session_id,
       type: ev.type,
@@ -47,11 +45,10 @@ router.post('/', async (req, res) => {
       element_class: ev.type === 'click' ? ev.element_class : undefined
     }));
 
-    // 1. Bulk-insert all events
+    // bulk insert events
     await Event.insertMany(docs, { ordered: false });
 
-    // 2. Atomic session upsert per unique session_id in this batch.
-    //    Group events by session to compute per-session aggregates.
+    // aggregate batch events by session to perform a single upsert per session
     const sessionMap = new Map();
     for (const ev of docs) {
       const ts = ev.timestamp;
@@ -71,7 +68,7 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Fire upserts concurrently – one per unique session_id in the batch
+    // perform concurrent session upserts
     const upsertOps = [...sessionMap.entries()].map(([session_id, agg]) =>
       Session.findOneAndUpdate(
         { session_id },
