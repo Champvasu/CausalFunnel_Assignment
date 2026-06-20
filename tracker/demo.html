@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Causalfunnel Analytics — Demo Page</title>
+  <style>
+    /* ── Design tokens (mirrors dashboard light theme) ─────────────────── */
+    :root {
+      --bg-primary:       #ffffff;
+      --bg-secondary:     #f8fafc;
+      --bg-accent-light:  #eef5ff;
+      --primary:          #4d7cfe;
+      --primary-hover:    #3b66d9;
+      --text-main:        #1e293b;
+      --text-muted:       #64748b;
+      --border-color:     #e2e8f0;
+      --radius-md:        10px;
+      --radius-lg:        14px;
+      --shadow-sm:        0 1px 3px rgba(0,0,0,.05);
+      --shadow-md:        0 4px 6px -1px rgba(0,0,0,.04);
+      --transition:       all .2s cubic-bezier(.4,0,.2,1);
+      --font:             -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                          Helvetica, Arial, sans-serif;
+    }
+
+    /* ── Resets ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────────────── */
+    .page-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Nav ─────────────────────────────────────────────────────────────── */
+    nav {
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      letter-spacing: -.02em;
+    }
+    .nav-links a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: .95rem;
+      transition: var(--transition);
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    /* ── Main ────────────────────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 48px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* ── Hero ────────────────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #eef5ff 0%, #dbeafe 100%);
+      border-radius: var(--radius-lg);
+      padding: 52px 48px;
+      text-align: center;
+      border: 1px solid #c7d9ff;
+    }
+    .hero h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+    .btn-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Buttons ─────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: var(--font);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(77,124,254,.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(.98); }
+
+    .btn-outline {
+      background: var(--bg-primary);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--bg-accent-light); }
+
+    /* ── Section title ───────────────────────────────────────────────────── */
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      letter-spacing: -.02em;
+    }
+
+    /* ── Card grid ───────────────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #c7d9ff;
+    }
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .card p {
+      color: var(--text-muted);
+      font-size: .9rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+    .card .btn { width: 100%; justify-content: center; }
+
+    /* ── Image band ──────────────────────────────────────────────────────── */
+    .image-band {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      box-shadow: var(--shadow-sm);
+    }
+    .image-band img {
+      width: 220px;
+      height: 155px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+      background: var(--bg-accent-light);
+    }
+    .image-band-text h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -.02em;
+    }
+    .image-band-text p {
+      color: var(--text-muted);
+      font-size: .95rem;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 600px) {
+      .image-band { flex-direction: column; }
+      .image-band img { width: 100%; height: 180px; }
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 24px;
+      text-align: center;
+      font-size: .85rem;
+      color: var(--text-muted);
+      background: var(--bg-primary);
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <span class="nav-brand">⚡ CF Analytics Demo</span>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#image-section">Gallery</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content — click surface for the tracker -->
+  <main>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>User Behavior, Visualised</h1>
+      <p>Click around on this page. Every click and page-view is silently captured
+         by <code>tracker.js</code> and stored in MongoDB.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-get-started">Get Started Free</button>
+        <button class="btn btn-outline" id="btn-learn-more">Learn More</button>
+      </div>
+    </section>
+
+    <!-- Feature cards -->
+    <section id="features">
+      <p class="section-title">What we track</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">🖱️</div>
+          <h3>Click Heatmaps</h3>
+          <p>See exactly where users click most, rendered as a colour-coded
+             thermal overlay on the real page.</p>
+          <button class="btn btn-outline" id="btn-heatmaps">Explore Heatmaps</button>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">🔭</div>
+          <h3>Session Timelines</h3>
+          <p>Replay every user journey in order — page views and clicks shown
+             chronologically with timestamps.</p>
+          <button class="btn btn-outline" id="btn-sessions">View Sessions</button>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>Funnel Analytics</h3>
+          <p>Identify drop-off points across multi-step flows: signup, checkout,
+             onboarding, and more.</p>
+          <button class="btn btn-outline" id="btn-funnels">See Funnels</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Image band – gives more surface area to click -->
+    <section class="image-band" id="image-section">
+      <!-- A simple SVG placeholder so the page works without a real image -->
+      <img
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='155'%3E%3Crect width='220' height='155' fill='%23eef5ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%234d7cfe'%3EAnalytics Chart%3C/text%3E%3C/svg%3E"
+        alt="Analytics chart placeholder"
+        id="chart-image"
+      />
+      <div class="image-band-text">
+        <h2>Data you can act on</h2>
+        <p>Our lightweight tracker adds less than 1 KB to your page and captures
+           every meaningful interaction — with zero impact on performance.</p>
+        <button class="btn btn-primary" id="btn-request-demo">Request a Demo</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="about">
+    &copy; 2026 Causalfunnel Analytics &mdash; Hiring-assignment demo page.
+    Click events are stored locally; no data leaves your machine.
+  </footer>
+
+</div>
+
+<!-- Tracker: must come last so DOM is ready -->
+<script src="tracker.js"></script>
+</body>
+</html>
